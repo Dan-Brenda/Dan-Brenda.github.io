@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trading Performance Dashboard case study | Daniel Brenda</title>
+  <meta name="description" content="How Daniel Brenda turned 2,564 raw prop-firm trade records into a cleaned, reconciled PostgreSQL model and a six-page Power BI report that answers seven business questions.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="./">Daniel Brenda</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="./">Home</a></li>
+          <li><a href="background.html">Experience</a></li>
+          <li><a href="measured-size.html">Measured Size case study</a></li>
+          <li><a href="taurly.html">Taurly case study</a></li>
+          <li><a href="trading-dashboard.html" aria-current="page">Trading Dashboard case study</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <p class="eyebrow">Case study</p>
+    <h1>Trading Performance Dashboard</h1>
+    <p class="lede">My own prop-firm trade history, cleaned and reconciled in SQL, then turned into a Power BI report that answers seven business questions.</p>
+    <p>Built with PostgreSQL and Power BI. Code, findings and a <a href="https://github.com/Dan-Brenda/trading-performance-dashboard/blob/main/images/report.pdf">PDF of the full report</a> on <a href="https://github.com/Dan-Brenda/trading-performance-dashboard">GitHub</a>.</p>
+
+    <figure class="shot">
+      <a href="images/overview.png"><img src="images/overview.png" width="1920" height="1101" alt="Overview page of the report: net result of 182.06 R over 2,416 trades, 45.0% win rate, profit factor 1.14, max drawdown of 92.71 R, a cumulative R line chart and net R by month."></a>
+      <figcaption>Overview page. Results are in R, so no dollar amounts are shown.</figcaption>
+    </figure>
+
+    <ul class="facts" aria-label="Key numbers">
+      <li><strong>2,416</strong> <span>live trades analyzed, from 2,564 raw records</span></li>
+      <li><strong>21</strong> <span>accounts reconciled to the firm's records, to the cent</span></li>
+      <li><strong>7</strong> <span>business questions answered</span></li>
+      <li><strong>140%</strong> <span>of net results from one trade type, 7.5% of trades</span></li>
+    </ul>
+
+    <h2 id="why">Why I built it</h2>
+    <p>I wanted one honest answer to a simple question: where did my trading results actually come from? It is the same job I did in operations and solar analysis, applied to my own data. Take a messy export, make every number traceable, and turn it into a few clear decisions.</p>
+
+    <h2 id="pipeline">How the data flows</h2>
+    <ul>
+      <li><strong>Raw:</strong> the broker export loaded as text and never changed.</li>
+      <li><strong>Staging:</strong> typed, time-zone corrected and flagged. Rows are flagged, not deleted, so every cleaning rule can be counted and reproduced.</li>
+      <li><strong>Model:</strong> a star schema with trade and daily fact tables and dimensions for date, account, symbol, trade type and time of day.</li>
+      <li><strong>Checks:</strong> row counts, totals that add back, every Power BI measure matched to SQL, and validated results matched to the firm's records to the cent for all 21 live accounts.</li>
+    </ul>
+
+    <h2 id="questions">What it answers</h2>
+    <ul>
+      <li><strong>Edge:</strong> one trade type, 7.5% of all trades, produced more than the entire net result.</li>
+      <li><strong>Timing:</strong> after-hours entries carried the results; the first 30 minutes of the session were the weakest.</li>
+      <li><strong>Holding:</strong> every hold under 2 hours lost money; holds of 2 to 24 hours paid.</li>
+      <li><strong>Costs:</strong> outside the top trade type, fees turned a gross profit into a net loss.</li>
+      <li><strong>Risk:</strong> the largest drawdown is the most recent period, and it began when the account program changed.</li>
+    </ul>
+    <p>Each finding is reproducible from a query in the repository.</p>
+
+    <figure class="shot">
+      <a href="images/edge.png"><img src="images/edge.png" width="1920" height="1101" alt="Edge page of the report: the After-hours, Short, Overnight trade type made up 7.5% of trades and 140.4% of net R; all other trade types combined came to -73.62 R."></a>
+      <figcaption>Edge page: one trade type carries the result.</figcaption>
+    </figure>
+
+    <h2 id="robust">Does it hold up?</h2>
+    <ul>
+      <li>Without the 170 trades the prop firm flagged, the net result stays positive (+116.38 R).</li>
+      <li>Under two other ways of scaling R, the top trade type still produces more than the whole net result.</li>
+      <li>The top trade type was positive in all four periods, with a t-statistic of 5.97.</li>
+    </ul>
+
+    <h2 id="privacy">Privacy</h2>
+    <p>Dollar amounts stay private. Public views use R, each trade's result divided by the average losing trade of its own account, so accounts of different sizes share one scale.</p>
+
+    <h2 id="how">How I worked</h2>
+    <ul>
+      <li>I wrote the business questions, the cleaning rules and the decisions log first.</li>
+      <li>I used Claude to draft the SQL and DAX and to review the work. I ran every step myself and reconciled the results, SQL against the firm's records and every Power BI measure against SQL.</li>
+      <li>An independent review of the finished report led to the robustness checks above.</li>
+      <li>I am building my own SQL and DAX fluency on top of this project.</li>
+    </ul>
+
+    <h2 id="not-advice">Not investment advice</h2>
+    <p>This is a review of my own past trading for analysis practice. It is not investment advice and does not recommend any security, strategy or trade. Past results do not predict future results.</p>
+
+    <p><a href="./">Back to home</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>&copy; 2026 Daniel Brenda</p>
+    </div>
+  </footer>
+</body>
+</html>
