@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solar Offset Analyzer case study | Daniel Brenda</title>
+  <meta name="description" content="How Daniel Brenda built a Python and SQL model that rebuilds a home's electric bill hour by hour under California's net billing rules, and tested the average-bill shortcut on 232 modeled homes.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="./">Daniel Brenda</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="./">Home</a></li>
+          <li><a href="background.html">Experience</a></li>
+          <li><a href="measured-size.html">Measured Size case study</a></li>
+          <li><a href="taurly.html">Taurly case study</a></li>
+          <li><a href="solar-offset-analyzer.html" aria-current="page">Solar Offset Analyzer case study</a></li>
+          <li><a href="trading-dashboard.html">Trading Dashboard case study</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <p class="eyebrow">Case study</p>
+    <h1>Solar Offset Analyzer</h1>
+    <p class="lede">Most solar calculators guess from your average bill. This one rebuilds the bill hour by hour and shows how far off that guess is.</p>
+    <p>Built with Python, SQL (DuckDB) and Streamlit. <a href="https://solar-offset-analyzer.streamlit.app">Try the live app</a>, or see the code and findings on <a href="https://github.com/Dan-Brenda/solar-offset-analyzer">GitHub</a>. If the app is asleep, click the button to wake it up. New to solar? Start with the <a href="https://github.com/Dan-Brenda/solar-offset-analyzer/blob/main/docs/explained.md">plain-English guide</a>.</p>
+
+    <figure class="shot">
+      <a href="https://solar-offset-analyzer.streamlit.app"><img src="images/solar-app.png" width="1128" height="1307" alt="The app with a 5 kW system: a yearly bill of $5,437 before, $3,310 after, a drop of $2,127, and a chart of monthly bills."></a>
+      <figcaption>The app on one modeled San Diego home, with a 5 kW system and 2026 prices.</figcaption>
+    </figure>
+
+    <ul class="facts" aria-label="Key numbers">
+      <li><strong>232</strong> <span>modeled San Diego homes tested</span></li>
+      <li><strong>25%</strong> <span>of homes where the shortcut was within 10%</span></li>
+      <li><strong>89%</strong> <span>within 10% after adding yearly use, on homes held back for testing</span></li>
+      <li><strong>7</strong> <span>questions answered</span></li>
+    </ul>
+
+    <h2 id="why">Why I built it</h2>
+    <p>At JKB Energy I ran the analysis and proposals on solar projects under California's earlier net metering rules. The rules changed after I left. Under net billing, often called NEM 3.0, extra solar sent to the grid earns only a few cents, and the price changes every hour. I built this to learn the new rules by working through them.</p>
+
+    <h2 id="finding">The main finding</h2>
+    <p>The average-bill shortcut gives every home about the same answer. With the same 5 kW system, it said $2,102 to $2,315 a year for all 232 homes. The hour-by-hour model said $1,089 to $4,996.</p>
+
+    <figure class="shot">
+      <a href="images/solar-homes.svg"><img src="images/solar-homes.svg" width="760" height="640" alt="Scatter chart of 232 homes. The shortcut stays near $2,200 for every home while the model runs from about $1,100 to $5,000."></a>
+      <figcaption>Each dot is one home. If the shortcut were right, the dots would follow the line.</figcaption>
+    </figure>
+
+    <p><strong>Why:</strong> the shortcut uses the bill only to get an average price, so how much power the home uses drops out of the math. Adding one number from the bill, yearly use, fixed most of the gap. On 116 homes held back for testing, the new guess was within 10% for 89% of them, against 27% for the shortcut. It fits these modeled homes only.</p>
+
+    <h2 id="pipeline">How the data flows</h2>
+    <ul>
+      <li><strong>Inputs:</strong> modeled home use (NREL ResStock), hourly solar (PVWatts), and SDG&amp;E's own rate sheets and hourly export credit files.</li>
+      <li><strong>Hourly tables:</strong> 8,760 hours, lined up across time zones and daylight saving.</li>
+      <li><strong>Model:</strong> each hour's solar is used at home, stored or exported. Each month becomes a bill, with export credits applied by SDG&amp;E's net billing rules.</li>
+      <li><strong>Checks:</strong> SQL works out the bills for all 232 homes a second way, and automated tests run on every part.</li>
+    </ul>
+
+    <h2 id="questions">What it answers</h2>
+    <p>Unless noted, these are for one modeled home with a 5 kW system.</p>
+    <ul>
+      <li><strong>Baseline:</strong> with no solar, the home pays $5,437 a year on its likely rate and $5,038 on the rate solar customers must use.</li>
+      <li><strong>Solar:</strong> 5 kW brings the bill to $3,310. The home exports 55% of its solar, but exports bring only about 10% of the solar savings.</li>
+      <li><strong>Sizing:</strong> each added kW saves less than the one before. The first saves $572 a year and the fifth adds $197.</li>
+      <li><strong>Battery:</strong> the same battery adds $503 to $1,872 a year across the 232 homes. The middle home gets $1,285. Battery cost is not included.</li>
+      <li><strong>Timing:</strong> solar made from 2 to 6 p.m. is 30% of the energy and 60% of the savings.</li>
+      <li><strong>Method gap:</strong> the shortcut misses by more than 10% for 3 homes in 4.</li>
+      <li><strong>Sensitivity:</strong> applying a year later, under 2027 export prices, is worth $194 more a year. A 5% rate increase adds $78 to what solar saves.</li>
+    </ul>
+    <p>Each answer is tied to a query in the <a href="https://github.com/Dan-Brenda/solar-offset-analyzer/blob/main/docs/findings.md">findings</a>.</p>
+
+    <figure class="shot">
+      <a href="images/solar-battery-day.png"><img src="images/solar-battery-day.png" width="1128" height="911" alt="An average July day with a battery. Solar covers most of the day, and the battery covers much of the home's use from 4 to 9 p.m."></a>
+      <figcaption>An average July day. The battery covers part of the expensive 4 to 9 p.m. hours.</figcaption>
+    </figure>
+
+    <h2 id="robust">Does it hold up?</h2>
+    <ul>
+      <li>One month's bill without solar matches a calculation in Excel to the cent. This shows the code follows our reading of the tariff. It has not been checked against a real bill.</li>
+      <li>One home can mislead. The first version compared a single home, and the result changed with the home picked, so the finding now rests on 232.</li>
+      <li>The main finding holds whether you count the whole bill drop or only the part from solar.</li>
+      <li>These are computer-modeled homes of one type in one city. Real homes may differ more.</li>
+    </ul>
+
+    <h2 id="privacy">Privacy</h2>
+    <p>No real person's meter data is used. The app has no upload button.</p>
+
+    <h2 id="how">How I worked</h2>
+    <ul>
+      <li>The questions, the build plan and the rules for checking came first. Every modeling choice is in a decisions log with its reason.</li>
+      <li>I used Claude to draft the code, tests and documents. I ran every step on my own computer and matched the Excel month to the code.</li>
+      <li>When the first result said the shortcut was off, I asked why, not just how far off. That led to the main finding and the better guess.</li>
+      <li>I am building my own Python and SQL fluency on top of this project.</li>
+    </ul>
+
+    <h2 id="not-advice">Not advice</h2>
+    <p>This project estimates bill effects from public rates. It does not recommend buying solar, a battery or any product.</p>
+
+    <p><a href="./">Back to home</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>&copy; 2026 Daniel Brenda</p>
+    </div>
+  </footer>
+</body>
+</html>
